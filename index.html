@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>DSH 网页数据测试</title>
+<h1>DSH 网页数据测试</h1>
+<p>只输入测试标记，不要填写账号或密码。</p>
+<label>标记 <input id="marker" maxlength="32" placeholder="custom 或 native"></label>
+<button id="save">写入标记</button>
+<button id="check">检查标记</button>
+<pre id="result" aria-live="polite"></pre>
+<script>
+const key = 'dsh_lab_marker';
+const $ = id => document.getElementById(id);
+function check() {
+  try {
+    const cookie = document.cookie.split(/;\s*/).find(s => s.startsWith(key + '='));
+    $('result').textContent = '本地存储：' + (localStorage.getItem(key) ?? '无') + '\n测试 Cookie：' + (cookie ? decodeURIComponent(cookie.slice(key.length + 1)) : '无');
+  } catch (e) { $('result').textContent = '检查失败：' + e.message; }
+}
+$('save').onclick = () => {
+  const value = $('marker').value.trim();
+  if (!/^[a-z0-9-]{1,32}$/i.test(value)) { $('result').textContent = '请输入 custom 或 native。'; return; }
+  try {
+    localStorage.setItem(key, value);
+    document.cookie = key + '=' + encodeURIComponent(value) + '; Max-Age=604800; Path=/; Secure; SameSite=Lax';
+    check();
+  } catch (e) { $('result').textContent = '写入失败：' + e.message; }
+};
+$('check').onclick = check;
+check();
+</script>
+</html>
